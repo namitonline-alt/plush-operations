@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plush · Raj Nirmal — Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8f4f1;--card:#fff;--ink:#16181d;--mut:#667085;--line:#e4e7ec;
+  --pri:#0f5e5a;--pri-soft:#e8f4f2;--navy:#1e3a5f;--navy-soft:#eef3fa;--peach-soft:#fcf0e6;--ok:#067647;--ok-soft:#e7f6ec;--warn:#b54708;--warn-soft:#fef3e2;
+  --bad:#b42318;--bad-soft:#fdecea;--r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,"Noto Sans Devanagari",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(100deg,#123c45 0%,#0f5e5a 55%,#b0624a 100%);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px}
+header .brand{font-weight:700;font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .brand small{display:block;font-weight:400;font-size:11px;opacity:.7}
+header select{max-width:150px}
+header select,header button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:8px;padding:6px 8px;font-size:13px}
+#banner{display:none;padding:8px 14px;font-size:13px;background:var(--warn-soft);color:var(--warn)}
+main{max-width:980px;margin:0 auto;padding:12px 12px 90px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--mut);font-size:11px;padding:4px 0;border-radius:8px}
+nav.tabs a b{display:block;font-size:19px;line-height:1.2;font-weight:400}
+nav.tabs a.on{color:var(--pri);background:var(--pri-soft)}
+h2{font-size:18px;margin:6px 0 10px}
+h3{font-size:15px;margin:16px 0 8px;color:#1e3a5f}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer}
+.kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;color:var(--mut)}
+.kpi.warn .v{color:var(--warn)} .kpi.bad .v{color:var(--bad)} .kpi.ok .v{color:var(--ok)}
+.tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 8px;text-align:center;cursor:pointer;font-size:13px;font-weight:500}
+.tile i{display:block;font-style:normal;font-size:22px;margin-bottom:4px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.mut{color:var(--mut);font-size:13px}
+.item{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.item .t{font-weight:600}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--pri-soft);color:var(--pri);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.grey{background:#eef0f3;color:#475467}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:600;cursor:pointer;background:var(--pri);color:#fff}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)} .btn.bad{background:var(--bad)} .btn.warn{background:var(--warn)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}
+.fab{position:fixed;right:16px;bottom:78px;z-index:6;width:54px;height:54px;border-radius:50%;font-size:26px;box-shadow:0 6px 18px rgba(29,78,216,.35)}
+input,select,textarea{width:100%;border:1px solid #d0d5dd;border-radius:10px;padding:10px;background:#fff}
+textarea{min-height:64px}
+label{display:block;font-size:12px;color:#475467;font-weight:500;margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks label{margin:0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 10px;font-size:13px;color:var(--ink);background:#fff}
+.checks input{width:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:12px}
+.tl div{position:relative;margin-bottom:8px;font-size:13px}
+.tl div:before{content:"";position:absolute;left:-18px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--pri)}
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .box{background:#fff;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+#sheet .box h2{margin-top:0}
+.stack>*+*{margin-top:8px}
+.lineRow{display:grid;grid-template-columns:2fr 1fr 1fr 32px;gap:6px;margin-bottom:6px;align-items:center}
+.lineRow.rcp{grid-template-columns:1.2fr 2fr 1fr 1fr 32px}
+.x{background:none;border:0;font-size:18px;color:var(--bad);cursor:pointer}
+pre.doc{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.45 ui-monospace,Menlo,monospace}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#101828;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:30;max-width:90vw}
+.bar{height:8px;border-radius:4px;background:#eef0f3;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--pri)}
+.empty{color:var(--mut);text-align:center;padding:24px 8px;font-size:14px}
+.sx{display:grid;gap:4px;flex:1;min-width:0}.sx .sxq{padding:7px 10px;font-size:14px;background:#f8fafc;border-color:var(--line)}
+@media(min-width:760px){main{padding-top:18px}.fab{bottom:24px}}
+
+.tp select{padding:9px 4px;text-align:center;min-width:0}
+.kpi.on{outline:2px solid var(--pri)}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0f5e5a">
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="platform.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">Plush · Raj Nirmal<small id="hdrSub">Operations · ऑपरेशंस</small></div>
+  <select id="roleSel" aria-label="Role"></select>
+  <button id="langBtn" aria-label="Language">हिं</button>
+</header>
+<div id="banner"></div>
+<main id="main"></main>
+<button class="btn fab" id="fab" aria-label="New">+</button>
+<nav class="tabs" id="tabs"></nav>
+<div id="sheet"><div class="box" id="sheetBox"></div></div>
+<div id="toast"></div>
+<script>
+/* Shared core (same as the TKC Operations app): language, utilities, database, team access, forms, tasks & doer scoring */
+let LANG='en',ROLE='owner';
+try{LANG=localStorage.getItem('plush_lang')||'en';ROLE=localStorage.getItem('plush_role')||'owner'}catch(e){}
+const t=s=>LANG==='hi'&&HI[s]?HI[s]:s;
+const tb=s=>LANG==='hi'&&HI[s]?HI[s]:s; // alias
+const stageName=k=>{const s=STAGES.find(x=>x[0]===k);return s?(LANG==='hi'?s[2]:s[1]):k};
+
+/* ================= utils ================= */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const kg=n=>num(n).toLocaleString('en-IN',{maximumFractionDigits:1})+' kg';
+const rs=n=>'₹'+Math.round(num(n)).toLocaleString('en-IN');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const addDays=(ds,n)=>{const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+const dfmt=ds=>{if(!ds)return'';const [y,m,d]=ds.split('-');return d+'/'+m+'/'+y.slice(2)};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const nowISO=()=>new Date().toISOString();
+function toast(m){const el=$('#toast');el.textContent=m;el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.display='none',2600)}
+const vals=o=>Object.values(o||{});
+function nextNo(list,field,prefix){let mx=0;for(const x of list){const m=String(x[field]||'').match(/(\d+)\s*$/);if(m)mx=Math.max(mx,+m[1])}return (prefix||'')+(mx+1)}
+
+/* ================= data layer ================= */
+let DB=null,USER=null,CANWRITE=true,LIVE=false,loadedCols=0;
+const cfg=()=>S.config||DEF_CONFIG;
+
+async function put(col,obj){
+  if(!CANWRITE||!canEditAny()){toast('You have view-only access');throw new Error('ro')}
+  obj.updatedAt=nowISO();
+  const prev=S[col][obj.id];S[col][obj.id]=obj; // optimistic
+  scheduleRender();
+  if(DB){try{const clean=JSON.parse(JSON.stringify(obj));delete clean.id;await DB.collection(col).doc(obj.id).set(clean)}
+    catch(e){if(prev)S[col][obj.id]=prev;else delete S[col][obj.id];scheduleRender();
+      if(e&&e.code==='invalid_argument'){toast('Not allowed for your access level — ask the owner')}else toast(errText(e&&e.message||e));throw e}}
+}
+async function del(col,id){const prev=S[col][id];delete S[col][id];scheduleRender();if(DB){try{await DB.collection(col).doc(id).delete()}catch(e){if(prev)S[col][id]=prev;scheduleRender();toast(errText(e&&e.message)||'Delete failed')}}}
+async function putConfig(c){S.config=c;scheduleRender();if(DB)await DB.doc('config/main').set(JSON.parse(JSON.stringify(c)))}
+
+async function initDB(){
+  let db=null;
+  try{db=await claude.use('db')}catch(e){}
+  try{USER=await claude.use('user')}catch(e){}
+  if(!db){
+    $('#banner').style.display='block';
+    $('#banner').textContent='Preview mode — entries are not being saved. Open this app from claude.ai while signed in to use shared data.';
+    FULL=true;ACCREADY=true;render();return;
+  }
+  DB=db;LIVE=true;FULL=false;ACCREADY=false;render();
+  try{FULL=!!(USER&&await USER.isOwner())}catch(e){FULL=false}
+  try{MYID=USER?await USER.id():null}catch(e){MYID=null}
+  if(FULL)ACCREADY=true;
+  if(MYID){(async()=>{try{const me=await USER.me();MYNAME=(me&&me.name)||'';}catch(e){}
+    try{const ref=db.doc('members/'+MYID);const sn=await ref.get();const d=sn.exists?sn.data():null;
+      if(!d||d.lastSeen!==today()||(MYNAME&&d.name!==MYNAME))await ref.set({name:MYNAME||(d&&d.name)||'',lastSeen:today(),first:(d&&d.first)||today()})}catch(e){console.warn('member',e)}})()}
+  else if(!FULL){ACCREADY=true}
+  try{const c=USER&&await USER.can('data.write');if(c===false)CANWRITE=false}catch(e){}
+  const timer=setTimeout(()=>{if(loadedCols<COLS.length){$('#banner').style.display='block';$('#banner').textContent='Still connecting… data may be out of date.'}},10000);
+  const done=()=>{loadedCols++;if(loadedCols>=COLS.length){clearTimeout(timer);$('#banner').style.display='none';setTimeout(autoSync,3000)}};
+  COLS.forEach(col=>{
+    let first=true;
+    db.collection(col).onSnapshot(snap=>{
+      const o={};snap.docs.forEach(d=>{o[d.id]=Object.assign({},d.data(),{id:d.id})});S[col]=o;
+      if(col==='access'&&!snap.metadata.fromCache){ACCREADY=true;const a=acc();if(a){if(a.role)ROLE=a.role;if(a.personId)ME=a.personId}}
+      if(first&&!snap.metadata.fromCache){first=false;done()}
+      scheduleRender();
+    },err=>{if(first){first=false;done()}if(col==='access')ACCREADY=true;console.warn(col,err)});
+  });
+  db.doc('config/main').onSnapshot(s=>{S.config=s.exists?Object.assign({},DEF_CONFIG,s.data()):null;scheduleRender()},()=>{});
+  if(!CANWRITE){$('#banner').style.display='block';$('#banner').textContent='View-only access: you can see everything but not make entries.'}
+}
+
+let MYID=null,MYNAME='',FULL=true,ACCREADY=true;
+function acc(){if(FULL)return null;return (MYID&&S.access[MYID])||false} // null = full, false = not given yet
+function canMod(m){const a=acc();return a===null||!!(a&&(a.modules||[]).includes(m))}
+function canStep(s){const a=acc();return a===null||!!(a&&!a.viewOnly&&(a.steps||[]).includes(s))}
+function canEditAny(){const a=acc();return a===null||!!(a&&!a.viewOnly)}
+function canView(v){if(v==='settings'||v==='team')return FULL;if(v==='po'||v==='poview')return canMod('store')||canMod('money')||(typeof poPending==='function'&&vals(S.pos).some(x=>x.approverId&&x.approverId===myPersonId()));if(v==='party')return canMod('money')||canMod('marketing');const m=VIEW_MOD[v];return !m||canMod(m)}
+function taskVisible(x){const a=acc();if(a===null)return true;if(!a)return false;const me=a.personId;
+  if(a.taskScope==='all')return true;if(x.assigneeId===me||x.reviewerId===me)return true;
+  return a.taskScope==='dept'&&(a.depts||[]).includes(x.deptId)}
+function personVisible(p){const a=acc();if(a===null||a.taskScope==='all')return true;if(!a)return false;return p.id===a.personId||(a.taskScope==='dept'&&(a.depts||[]).includes(p.deptId))}
+function canAssign(){const a=acc();return a===null||!!(a&&!a.viewOnly&&a.taskScope!=='own')}
+
+function vTeam(){const ms=vals(S.members).sort((a,b)=>(b.lastSeen||'').localeCompare(a.lastSeen||''));
+  return `<a href="#more" class="mut">← ${t('More')}</a><h2>🔐 Team access</h2>
+  
+  <div class="card mut" style="font-size:13px">1. Send the app link to each person on WhatsApp.<br>2. They tap <b>Create a login</b>, choose a user ID and password — they appear below as <b>Waiting</b> and see nothing until you give access.<br>3. Tap their name and choose what they may see and enter. Forgot password? Reset it from 👤 at the top.</div>
+  ${ms.filter(m=>m.id!==MYID).map(m=>{const a=S.access[m.id];return `<div class="item" onclick="fAccess('${m.id}')"><div class="row between"><span class="t">${esc(m.name||'Unnamed user')}</span>${a?`<span class="pill ${a.viewOnly?'grey':'ok'}">${esc((ROLES.find(r=>r[0]===a.role)||[,'Custom'])[1])}${a.viewOnly?' · view only':''}</span>`:'<span class="pill warn">Waiting</span>'}</div>
+   <div class="mut">${a?esc((a.modules||[]).map(x=>(MODS.find(m=>m[0]===x)||[,x])[1].split(' ')[0]).join(', '))+(a.personId?' · '+esc(person(a.personId).name):''):'No access yet'} · last opened ${dfmt(m.lastSeen)}</div></div>`}).join('')||'<div class="empty">Nobody else has opened the app yet.</div>'}`}
+function fAccess(mid){const m=S.members[mid]||{};const a=S.access[mid]||Object.assign({role:'grey'},PRESETS.grey);
+  openSheet(formWrap('Access · '+esc(m.name||'user'),`<input type="hidden" name="id" value="${esc(mid)}">
+  <label>Job role (sets their home screen) — picking one fills the boxes below</label><select name="role" onchange="applyPreset(this.value)">${opt(ROLES.map(r=>[r[0],r[1]]),a.role)}</select>
+  <label>This person in Tasks</label><select name="personId"><option value="">—</option>${opt(vals(S.people).sort((x,y)=>x.name.localeCompare(y.name)).map(p=>[p.id,p.name+' · '+dept(p.deptId).name]),a.personId)}</select>
+  <label>Can open</label>${checks('modules',MODS.map(x=>x[1]),(a.modules||[]).map(k=>(MODS.find(x=>x[0]===k)||[])[1]))}
+  <label>Can make entries for these steps</label>${checks('steps',STEPS.map(x=>x[1]),(a.steps||[]).map(k=>(STEPS.find(x=>x[0]===k)||[])[1]))}
+  <label>Tasks they can see</label><select name="taskScope">${opt([['own','Only their own tasks'],['dept','Their department(s) — can assign work'],['all','All departments — can assign work']],a.taskScope)}</select>
+  <label>Department(s)</label>${checks('depts',deptsArr().map(d=>d.name),(a.depts||[]).map(id=>dept(id).name))}
+  <label class="checks" style="margin-top:12px"><label><input type="checkbox" name="viewOnly" value="1" ${a.viewOnly?'checked':''}> View only — no entries at all</label></label>
+  ${S.access[mid]?`<button type="button" class="btn bad sm" style="margin-top:10px" onclick="del('access','${mid}');closeSheet();toast('Access removed')">Remove all access</button>`:''}`,'sAccess','Give access'))}
+function applyPreset(r){const p=PRESETS[r]||PRESETS.grey;const F=$('#sheetBox form');
+  F.querySelectorAll('[name="modules[]"]').forEach(c=>c.checked=p.modules.includes((MODS.find(x=>x[1]===c.value)||[])[0]));
+  F.querySelectorAll('[name="steps[]"]').forEach(c=>c.checked=p.steps.includes((STEPS.find(x=>x[1]===c.value)||[])[0]));
+  F.taskScope.value=p.taskScope}
+async function sAccess(f){const v=fd(f);const map=(arr,list)=>(arr||[]).map(l=>(list.find(x=>x[1]===l)||[])[0]).filter(Boolean);
+  const pid=v.personId;const depts=deptsArr().filter(d=>(v.depts||[]).includes(d.name)).map(d=>d.id);
+  if(pid&&!depts.length&&S.people[pid]&&S.people[pid].deptId)depts.push(S.people[pid].deptId);
+  await put('access',{id:v.id,name:(S.members[v.id]||{}).name||'',role:v.role,personId:pid,modules:map(v.modules,MODS),steps:map(v.steps,STEPS),taskScope:v.taskScope,depts,viewOnly:!!v.viewOnly});
+  closeSheet();toast('Access saved')}
+
+/* ================= derived ================= */
+const party=id=>S.parties[id]||{name:'—'};
+const lotsArr=()=>vals(S.lots).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+const buyers=()=>vals(S.parties).filter(p=>p.kind!=='vendor').sort((a,b)=>a.name.localeCompare(b.name));
+const vendors=()=>vals(S.parties).filter(p=>p.kind!=='buyer').sort((a,b)=>a.name.localeCompare(b.name));
+const machinesArr=()=>vals(S.machines).sort((a,b)=>(a.order||0)-(b.order||0));
+let VIEW='home',PARAM=null,FILTER='open',SEARCH='',renderQueued=false,dirty=false;
+function go(v,p){VIEW=v;PARAM=p||null;const h=p?v+'-'+p:v;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);render();window.scrollTo(0,0)}
+function readHash(){const h=location.hash.slice(1);if(!h)return;const i=h.indexOf('-');if(i>0){VIEW=h.slice(0,i);PARAM=h.slice(i+1)}else{VIEW=h;PARAM=null}}
+window.addEventListener('hashchange',()=>{readHash();render()});
+function scheduleRender(){if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;
+  const a=document.activeElement;if(a&&$('#main').contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){dirty=true;return}render()})}
+document.addEventListener('focusout',()=>{if(dirty){dirty=false;setTimeout(render,50)}});
+
+async function copyText(s){try{await navigator.clipboard.writeText(s);toast('Copied')}catch(e){toast('Select the text and copy it')}}
+function openSheet(h){$('#sheetBox').innerHTML=h;$('#sheet').classList.add('on');document.body.style.overflow='hidden';enhanceSelects($('#sheetBox'))}
+/* searchable dropdowns: any long list in a form gets a search box above it */
+function enhanceSelects(root){root.querySelectorAll('select').forEach(s=>{if(s.dataset.sx||s.options.length<9)return;s.dataset.sx='1';
+  const w=document.createElement('div');w.className='sx';s.parentNode.insertBefore(w,s);
+  const i=document.createElement('input');i.type='search';i.className='sxq';i.autocomplete='off';i.placeholder='🔍 Type to search ('+[...s.options].filter(o=>o.value).length+')';
+  w.appendChild(i);w.appendChild(s);const all=[...s.children].map(c=>c.cloneNode(true));
+  i.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+  i.addEventListener('input',()=>{const q=i.value.trim().toLowerCase();const cur=s.value;const hit=o=>!o.value||!q||o.textContent.toLowerCase().includes(q);
+    s.innerHTML='';let first=null;
+    all.forEach(n=>{if(n.tagName==='OPTGROUP'){const g=n.cloneNode(false);[...n.children].forEach(o=>{if(hit(o)){g.appendChild(o.cloneNode(true));if(!first)first=o.value}});if(g.children.length)s.appendChild(g)}
+      else if(hit(n)){s.appendChild(n.cloneNode(true));if(n.value&&!first)first=n.value}});
+    const still=[...s.options].some(o=>o.value===cur&&cur);s.value=still?cur:(q&&first?first:'');
+    if(s.value!==cur)s.dispatchEvent(new Event('change',{bubbles:true}))});
+})}
+/* time shown and picked in 12-hour AM/PM everywhere; stored as 24-hour HH:MM */
+function t12(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return t||'';let[h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap}
+function tpSync(el){const w=el.closest('.tp');const h=w.querySelector('[data-tp=h]').value,m=w.querySelector('[data-tp=m]').value,a=w.querySelector('[data-tp=a]').value;
+  const hid=w.querySelector('input[type=hidden]');hid.value=h===''?'':String((+h%12)+(a==='PM'?12:0)).padStart(2,'0')+':'+m;hid.dispatchEvent(new Event('input',{bubbles:true}))}
+function enhanceTimes(root){if(!root)return;root.querySelectorAll('input[type=time]').forEach(inp=>{
+  const v=inp.value||'';let h='',m='00',a=new Date().getHours()>=12?'PM':'AM';
+  if(/^\d{1,2}:\d{2}/.test(v)){let[H,M]=v.split(':').map(Number);a=H>=12?'PM':'AM';h=String(H%12||12);m=String(M).padStart(2,'0')}
+  const mins=[...Array(12)].map((_,i)=>String(i*5).padStart(2,'0'));if(!mins.includes(m))mins.push(m),mins.sort();
+  const w=document.createElement('div');w.className='tp';w.style.cssText='display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;min-width:0';
+  w.innerHTML=`<input type="hidden" name="${esc(inp.name)}" value="${esc(v.slice(0,5))}">
+   <select data-tp="h" onchange="tpSync(this)" aria-label="Hour"><option value="">--</option>${[...Array(12)].map((_,i)=>`<option ${String(i+1)===h?'selected':''}>${i+1}</option>`).join('')}</select>
+   <select data-tp="m" onchange="tpSync(this)" aria-label="Minutes">${mins.map(x=>`<option ${x===m?'selected':''}>${x}</option>`).join('')}</select>
+   <select data-tp="a" onchange="tpSync(this)" aria-label="AM or PM" style="font-weight:600"><option ${a==='AM'?'selected':''}>AM</option><option ${a==='PM'?'selected':''}>PM</option></select>`;
+  if(inp.required)w.querySelector('[data-tp=h]').required=true;
+  if(inp.readOnly||inp.disabled)w.querySelectorAll('select').forEach(x=>x.disabled=true);
+  w.querySelectorAll('select').forEach(x=>x.dataset.sx='1');
+  inp.replaceWith(w)})}
+function guardDates(root){if(!root)return;root.querySelectorAll('input[type=date]').forEach(i=>{if(i.dataset.dg)return;i.dataset.dg='1';if(!i.min)i.min='2020-01-01';if(!i.max)i.max=addDays(today(),730);
+  i.addEventListener('change',()=>{const y=+(i.value||'').slice(0,4);i.setCustomValidity(i.value&&(y<2020||y>2100)?'Check the year — it should be like 2026':'')})})}
+new MutationObserver(()=>{enhanceSelects($('#sheetBox'));enhanceTimes($('#sheetBox'));guardDates($('#sheetBox'))}).observe(document.getElementById('sheetBox'),{childList:true,subtree:true});
+/* a task due date + time that has already passed is almost always an AM/PM slip */
+function pastDueMsg(due,tm){if(!due)return '';const now=new Date();const tt=/^\d{1,2}:\d{2}$/.test(tm||'')?tm:'19:00';const at=new Date(due+'T'+tt.padStart(5,'0')+':00');
+  if(at>=now)return '';let hint='';if(tm){const[H,M]=tm.split(':').map(Number);if(H<12){const pm=new Date(due+'T'+String(H+12).padStart(2,'0')+':'+String(M).padStart(2,'0')+':00');if(pm>now)hint=' Did you mean '+t12(String(H+12)+':'+String(M).padStart(2,'0'))+'?'}}
+  return 'This due time has already passed ('+dfmt(due)+' '+(tm?t12(tm):'end of day')+').'+hint}
+function closeSheet(){$('#sheet').classList.remove('on');document.body.style.overflow='';if(dirty){dirty=false;render()}}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+function fd(form){const o={};new FormData(form).forEach((v,k)=>{if(k.endsWith('[]')){(o[k.slice(0,-2)]=o[k.slice(0,-2)]||[]).push(v)}else o[k]=v});return o}
+const opt=(arr,sel)=>arr.map(a=>{const [v,l]=Array.isArray(a)?a:[a,a];return `<option value="${esc(v)}" ${String(v)===String(sel??'')?'selected':''}>${esc(l)}</option>`}).join('');
+const checks=(name,arr,sel)=>`<div class="checks">${arr.map(a=>`<label><input type="checkbox" name="${name}[]" value="${esc(a)}" ${(sel||[]).includes(a)?'checked':''}>${esc(a)}</label>`).join('')}</div>`;
+function partySelect(name,list,sel,kind){return `<div class="row"><select name="${name}" required><option value="">— select —</option>${opt(list.map(p=>[p.id,p.name]),sel)}</select><button type="button" class="btn sec sm" onclick="fParty(null,'${kind}',true)">+</button></div>`}
+const formWrap=(title,body,onsub,submitLabel)=>`<h2>${title}</h2><form onsubmit="event.preventDefault();${onsub}(this)">${body}
+ <div class="two" style="margin-top:16px"><button type="button" class="btn sec" onclick="closeSheet()">${t('Cancel')}</button><button class="btn">${submitLabel||t('Save')}</button></div></form>`;
+function meName(){const pid=typeof myPersonId==='function'?myPersonId():'';return (pid&&person(pid).name)||MYNAME||(FULL?'Owner':ROLE)}
+let _pdfLibs=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
+function pdfLibs(){if(!_pdfLibs)_pdfLibs=Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]).catch(e=>{_pdfLibs=null;throw e});return _pdfLibs}
+function csv(rows){return rows.map(r=>r.map(c=>{c=String(c??'');return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n')}
+const TSTAT=[['assigned','Assigned','सौंपा गया'],['accepted','Accepted','स्वीकार'],['progress','In progress','चल रहा'],['blocked','Blocked','रुका हुआ'],['review','For review','जांच के लिए'],['done','Done','पूरा']];
+const tStat=k=>{const s=TSTAT.find(x=>x[0]===k)||TSTAT[0];return LANG==='hi'?s[2]:s[1]};
+const PRIOS=['Low','Medium','High','Urgent'];
+let ME='',TTAB='mine',TDEPT='',WEEK0=null;
+try{ME=localStorage.getItem('plush_me')||''}catch(e){}
+const person=id=>S.people[id]||{name:(id&&vals(S.tasks).map(x=>x.assigneeId===id?x.assigneeName:x.reviewerId===id?x.reviewerName:'').find(Boolean))||'—'};
+const dept=id=>S.depts[id]||{name:'—'};
+const peopleArr=()=>vals(S.people).filter(p=>p.active!==false).sort((a,b)=>a.name.localeCompare(b.name));
+const deptsArr=()=>vals(S.depts).sort((a,b)=>(a.order||0)-(b.order||0)||a.name.localeCompare(b.name));
+const tasksArr=()=>vals(S.tasks).filter(taskVisible).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')||PRIOS.indexOf(b.priority)-PRIOS.indexOf(a.priority));
+const isLate=x=>x.status!=='done'&&x.due&&x.due<today();
+function taskRemainHrs(x){const st=x.steps||[];const f=st.length?st.filter(s=>s.done).length/st.length:0;return num(x.estHrs)*(1-f)}
+function logTask(x,n){(x.log=x.log||[]).push({at:nowISO(),by:ME?person(ME).name:'',n})}
+function monday(ds){const d=new Date(ds+'T00:00:00');const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+
+function taskItem(x){const late=isLate(x);const st=x.steps||[];
+  return `<div class="item" onclick="go('task','${x.id}')"><div class="row between"><span class="t">${x.priority==='Urgent'?'🔴 ':x.priority==='High'?'🟠 ':''}${esc(x.title)}</span><span class="pill ${x.status==='done'?'ok':x.status==='blocked'?'bad':x.status==='review'?'warn':''}">${tStat(x.status)}</span></div>
+  <div class="row between mut"><span>${esc(person(x.assigneeId).name)} · ${esc(dept(x.deptId).name)}${st.length?' · '+st.filter(s=>s.done).length+'/'+st.length:''}${num(x.estHrs)?' · '+num(x.estHrs)+'h':''}${x.recur&&x.recur!=='none'?' · 🔁':''}</span><span style="${late?'color:var(--bad);font-weight:600':''}">${late?'late · ':''}${dfmt(x.due)}${x.dueTime?' '+esc(t12(x.dueTime)):''}</span></div></div>`}
+
+function vTasks(){
+  const tabs=[['mine','My tasks'],['open','All open'],['review','To review'],['commit','Monday commit'],['plan','Time plan'],['score','Score'],['done','Done'],['setup','Setup']].filter(x=>x[0]!=='setup'||FULL);if(TTAB==='setup'&&!FULL)TTAB='mine';
+  let body='';
+  const hasSetup=deptsArr().length&&peopleArr().length;
+  const meSel=acc()&&acc().personId?'':`<div class="row" style="margin-bottom:8px"><span class="mut" style="white-space:nowrap">I am:</span><select onchange="ME=this.value;try{localStorage.setItem('plush_me',ME)}catch(e){}render()"><option value="">— pick your name —</option>${opt(peopleArr().map(p=>[p.id,p.name+' · '+dept(p.deptId).name]),ME)}</select></div>`;
+  const deptChips=`<div class="chips"><span class="chip ${!TDEPT?'on':''}" onclick="TDEPT='';render()">All depts</span>${deptsArr().map(d=>`<span class="chip ${TDEPT===d.id?'on':''}" onclick="TDEPT='${d.id}';render()">${esc(d.name)}</span>`).join('')}</div>`;
+  const filt=ls=>TDEPT?ls.filter(x=>x.deptId===TDEPT):ls;
+  if(!hasSetup&&TTAB!=='setup')body=!FULL?'<div class="empty">No tasks set up yet.</div>':`<div class="card"><b>Start here:</b> add your departments and people in <a href="#" onclick="TTAB='setup';render();return false">Setup</a>. Then assign work from the + button.</div>`;
+  else if(TTAB==='mine'){
+    const ls=tasksArr().filter(x=>x.assigneeId===ME&&x.status!=='done');
+    const rv=tasksArr().filter(x=>x.reviewerId===ME&&x.status==='review');
+    body=meSel+(ME?`${rv.length?`<h3>Waiting for my review · ${rv.length}</h3>${rv.map(taskItem).join('')}`:''}
+     <h3>Late · ${ls.filter(isLate).length}</h3>${ls.filter(isLate).map(taskItem).join('')||'<div class="mut">None 👍</div>'}
+     <h3>Today</h3>${ls.filter(x=>!isLate(x)&&x.due===today()).map(taskItem).join('')||'<div class="mut">Nothing due today</div>'}
+     <h3>Coming up</h3>${ls.filter(x=>!isLate(x)&&x.due!==today()).map(taskItem).join('')||'<div class="mut">Nothing else</div>'}`:'<div class="empty">Pick your name to see your work.</div>');
+  }else if(TTAB==='open'){const ls=filt(tasksArr().filter(x=>x.status!=='done'));
+    body=deptChips+`<div class="mut" style="margin-bottom:6px">${ls.length} open · ${ls.filter(isLate).length} late · ${ls.filter(x=>x.status==='blocked').length} blocked</div>`+(ls.map(taskItem).join('')||'<div class="empty">No open work.</div>');
+  }else if(TTAB==='review'){const ls=filt(tasksArr().filter(x=>x.status==='review'));body=deptChips+(ls.map(taskItem).join('')||'<div class="empty">Nothing waiting for review.</div>');
+  }else if(TTAB==='done'){const ls=filt(tasksArr().filter(x=>x.status==='done').sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||'')));body=deptChips+(ls.slice(0,100).map(taskItem).join('')||'<div class="empty">Nothing completed yet.</div>');
+  }else if(TTAB==='plan')body=deptChips+planView();
+  else if(TTAB==='score')body=deptChips+scoreView();
+  else if(TTAB==='commit')body=deptChips+commitView();
+  else body=setupView();
+  return `<div class="row between"><h2>✅ ${t('Tasks')}</h2>${hasSetup&&canAssign()?`<button class="btn sm" onclick="fTask()">+ Assign work</button>`:''}</div>
+  <div class="chips">${tabs.map(x=>`<span class="chip ${TTAB===x[0]?'on':''}" onclick="TTAB='${x[0]}';${x[0]==='score'?'SC.data={};':''}render()">${x[1]}</span>`).join('')}</div>${body}`;
+}
+
+/* time plan: open tasks spread over working days (Mon–Sat) from start to due */
+function planView(){
+  if(!WEEK0)WEEK0=monday(today());
+  const days=[...Array(7)].map((_,i)=>addDays(WEEK0,i));const td=today();
+  const ppl=peopleArr().filter(personVisible).filter(p=>!TDEPT||p.deptId===TDEPT);
+  const load={};ppl.forEach(p=>{load[p.id]={};days.forEach(d=>load[p.id][d]=0)});
+  tasksArr().filter(x=>x.status!=='done'&&load[x.assigneeId]).forEach(x=>{
+    const rem=taskRemainHrs(x);if(!rem)return;
+    let from=x.start&&x.start>td?x.start:td,to=x.due||from;if(to<from)to=from; // late work lands on today
+    const span=[];for(let d=from;d<=to&&span.length<60;d=addDays(d,1))if(new Date(d+'T00:00:00').getDay()!==0)span.push(d);
+    if(!span.length)span.push(from);
+    const per=rem/span.length;span.forEach(d=>{if(load[x.assigneeId][d]!==undefined)load[x.assigneeId][d]+=per});
+  });
+  const cell=(h,cap)=>{const r=cap?h/cap:0;const bg=!h?'':r>1?'var(--bad-soft)':r>0.8?'var(--warn-soft)':'var(--ok-soft)';const c=r>1?'var(--bad)':r>0.8?'var(--warn)':'var(--ok)';
+    return `<td class="n" style="background:${bg};color:${c};font-weight:${r>1?700:500}">${h?h.toFixed(1):''}</td>`};
+  return `<div class="row between" style="margin-bottom:6px"><button class="btn sec sm" onclick="WEEK0=addDays(WEEK0,-7);render()">‹</button><b>Week of ${dfmt(WEEK0)}</b><button class="btn sec sm" onclick="WEEK0=addDays(WEEK0,7);render()">›</button></div>
+  <div class="card" style="padding:4px;overflow-x:auto"><table><tr><th>Person</th>${days.map(d=>`<th class="n" style="${d===td?'color:var(--pri)':''}">${['Mo','Tu','We','Th','Fr','Sa','Su'][days.indexOf(d)]}<br>${d.slice(8)}</th>`).join('')}<th class="n">Week</th></tr>
+  ${ppl.map(p=>{const cap=num(p.hoursPerDay)||8;const wk=days.reduce((s,d)=>s+load[p.id][d],0);return `<tr><td style="cursor:pointer" onclick="ME='${p.id}';TTAB='mine';render()">${esc(p.name)}<br><span class="mut">${cap}h/day</span></td>${days.map(d=>cell(load[p.id][d],cap)).join('')}<td class="n"><b>${wk.toFixed(1)}</b></td></tr>`}).join('')||'<tr><td class="empty" colspan="9">No people yet</td></tr>'}</table></div>
+  <div class="mut">Hours of open work per day (estimated hours, spread from start to due date; Sundays off). <span style="color:var(--ok)">Green</span> = has room, <span style="color:var(--warn)">amber</span> = over 80%, <span style="color:var(--bad)">red</span> = overloaded — move a task or its due date.</div>
+  ${(()=>{const nz=tasksArr().filter(x=>x.status!=='done'&&!num(x.estHrs)&&(!TDEPT||x.deptId===TDEPT));return nz.length?`<h3>No time estimate · ${nz.length}</h3>${nz.slice(0,20).map(taskItem).join('')}`:''})()}`;
+}
+/* ---------- Doer MIS scoring (rules live in the database: supabase/scoring.sql) ----------
+   Every due date = one commitment line. Score = −(% not done + % not on time) / 2. 0 = perfect, −100 = worst.
+   Weeks freeze Monday 00:05. Re-commit only on Monday, only overdue, max N days (owner: any time). */
+const ERRS={ONLY_MONDAY:['Re-commit is allowed only on Monday','री-कमिट सिर्फ सोमवार को हो सकता है'],NOT_OVERDUE:['Only overdue tasks can be re-committed','सिर्फ लेट काम का री-कमिट होता है'],
+  TOO_FAR:['New date is too far. Max days ahead: ','नई तारीख बहुत दूर है। अधिकतम दिन: '],MUST_BE_FUTURE:['New date and time must be in the future','नई तारीख/समय आगे का होना चाहिए'],
+  REASON_REQUIRED:['Reason is required','कारण लिखना ज़रूरी है'],NOT_ALLOWED:['Not allowed for your access','आपको इसकी अनुमति नहीं है'],NOT_PENDING:['This task is not pending','यह काम पेंडिंग नहीं है'],
+  USE_MONDAY_RECOMMIT:['Due date is locked. Move it on Monday from Tasks → Monday commit','तारीख लॉक है। सोमवार को Tasks → Monday commit से बदलें'],
+  ONLY_OWNER_UNDO:['Only the owner can reopen a finished task','पूरा हुआ काम सिर्फ मालिक दोबारा खोल सकते हैं'],ONLY_HEAD_DELETE:['Only the owner or the department head can delete this task','यह काम सिर्फ मालिक या हेड हटा सकते हैं'],
+  CANNOT_DELETE_OVERDUE:['An overdue task cannot be deleted. Finish it or re-commit it.','लेट काम हटाया नहीं जा सकता। पूरा करें या री-कमिट करें।'],
+  WEEK_NOT_FROZEN:['This week is not frozen yet','यह हफ्ता अभी फ्रीज़ नहीं हुआ'],WEEK_NOT_OVER:['This week is not over yet','हफ्ता अभी खत्म नहीं हुआ'],SCORE_RANGE:['Score must be between −100 and 0','स्कोर −100 से 0 के बीच हो']};
+function errText(m){m=String(m||'');for(const k in ERRS)if(m.includes(k)){const n=(m.match(/TOO_FAR:\s*(\d+)/)||[])[1];return ERRS[k][LANG==='hi'?1:0]+(k==='TOO_FAR'&&n?n:'')}return m}
+async function rpc(fn,args){if(!window.SB)throw new Error('Scoring works only in the live app');const {data,error}=await window.SB.rpc(fn,args||{});if(error)throw new Error(errText(error.message));return data}
+let _scOn=null;function scoringOn(){if(!window.SB)return Promise.resolve(false);if(!_scOn||Date.now()-_scOn.t>5*60e3)_scOn={t:Date.now(),p:window.SB.from('score_settings').select('key').limit(1).then(r=>!r.error,()=>false)};return _scOn.p}
+const DEF_BANDS=[{min:-10,name:'Excellent'},{min:-20,name:'Good'},{min:-40,name:'Average'},{min:-100,name:'Poor'}];
+let SC={view:'week',wk:null,per:'month',p0:null,data:{},loading:{}};
+function scGet(key,fn){if(key in SC.data)return SC.data[key];if(!SC.loading[key]){SC.loading[key]=1;
+  fn().then(d=>{SC.data[key]=d},e=>{SC.data[key]={err:e.message||String(e)}}).finally(()=>{SC.loading[key]=0;scheduleRender()})}return undefined}
+function scRefresh(){SC.data={};render()}
+function scSet(){return scGet('set',async()=>{const {data,error}=await SB.from('score_settings').select('*');if(error)throw error;const o={};(data||[]).forEach(r=>o[r.key]=r.value);return o})}
+const bands=()=>{const s=SC.data.set;return (s&&!s.err&&s.score_bands)||DEF_BANDS};
+const bandOf=v=>{if(v===null||v===undefined||v==='')return '';const b=bands().slice().sort((a,b)=>b.min-a.min).find(b=>num(v)>=b.min);return b?b.name:''};
+const bandCls=n=>({Excellent:'ok',Good:'ok',Average:'warn'})[n]||(n?'bad':'grey');
+const scPill=v=>v===null||v===undefined?'<span class="pill grey">—</span>':`<span class="pill ${bandCls(bandOf(v))}">${num(v).toFixed(1)}</span>`;
+const maxExt=()=>{const s=SC.data.set;return num(s&&!s.err&&s.max_extension_days)||10};
+const isMonday=()=>new Date().getDay()===1;
+const fmtTs=ts=>ts?new Date(ts).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const scPeople=()=>peopleArr().filter(personVisible).filter(p=>!TDEPT||p.deptId===TDEPT);
+function canManageP(pid){const a=acc();if(a===null)return true;if(!a||a.viewOnly)return false;if(a.personId===pid||a.taskScope==='all')return true;return a.taskScope==='dept'&&(a.depts||[]).includes(person(pid).deptId)}
+function plannedOf(x){return new Date((x.due||'')+'T'+(/^\d{1,2}:\d{2}$/.test(x.dueTime||'')?x.dueTime.padStart(5,'0'):'19:00')+':00')}
+const overdue=x=>x.status!=='done'&&x.status!=='review'&&x.due&&plannedOf(x)<new Date();
+const dueLocked=x=>!FULL&&!!x&&x.status!=='done'&&x.status!=='review'&&(!x.createdAt||Date.now()-new Date(x.createdAt).getTime()>30*60e3);
+
+function scoreView(){
+  if(!window.SB)return '<div class="empty">Scoring works in the live app (tkc-operations.vercel.app).</div>';
+  const set=scSet();
+  if(set&&set.err)return `<div class="card" style="background:var(--warn-soft)"><b>Scoring is not switched on in the database yet.</b><br><span class="mut">Owner: run <code>supabase/scoring.sql</code> once in Supabase → SQL Editor.</span><br><span class="mut">${esc(set.err)}</span></div>`;
+  const sub=[['week','Week'],['avg','Month / quarter / year'],['log','Revision log']].concat(FULL?[['set','Score settings']]:[]);
+  const head=`<div class="chips">${sub.map(x=>`<span class="chip ${SC.view===x[0]?'on':''}" onclick="SC.view='${x[0]}';render()">${x[1]}</span>`).join('')}<span class="chip" onclick="scRefresh()">↻</span></div>`;
+  return head+(SC.view==='avg'?scAvgView():SC.view==='log'?scLogView():SC.view==='set'&&FULL?scSetView():scWeekView());
+}
+function scWeekView(){
+  if(!SC.wk)SC.wk=monday(today());const wk=SC.wk,end=addDays(wk,6),td=today(),over=addDays(wk,7)<=td;
+  const live=scGet('live|'+wk,()=>rpc('api_score',{p_from:wk,p_to:end}));
+  const frz=over?scGet('frz|'+wk,()=>rpc('api_weeks',{p_from:wk,p_to:wk})):[];
+  const nav=`<div class="row between" style="margin-bottom:6px"><button class="btn sec sm" onclick="SC.wk=addDays(SC.wk,-7);render()">‹</button><b>${dfmt(wk)} – ${dfmt(end)}</b><button class="btn sec sm" onclick="SC.wk=addDays(SC.wk,7);render()">›</button></div>`;
+  if(live===undefined||frz===undefined)return nav+'<div class="empty">Loading…</div>';
+  if(live.err||frz.err)return nav+`<div class="empty">${esc(live.err||frz.err)}</div>`;
+  const F={};(frz||[]).forEach(r=>F[r.person_id]=r);const L={};(live||[]).forEach(r=>L[r.person_id]=r);const frozen=(frz||[]).length>0;
+  const rows=scPeople().map(p=>{const f=F[p.id],l=L[p.id];
+    if(frozen)return {p,total:f?f.total:0,on_time:f?f.on_time:0,late:f?f.late:0,not_done:f?f.not_done:0,upcoming:0,score:f?f.final:null,rev:f&&f.revised_score!==null};
+    return {p,total:l?l.total:0,on_time:l?l.on_time:0,late:l?l.late:0,not_done:l?l.not_done:0,upcoming:l?l.upcoming:0,score:l&&l.total?l.score:null}})
+    .filter(r=>r.total||r.upcoming||r.p.id===ME).sort((a,b)=>(b.score??-999)-(a.score??-999));
+  SC.rows=rows;SC.rowsWk=wk;SC.frozen=frozen;
+  const mine=rows.find(r=>r.p.id===ME);
+  const st=frozen?`<span class="pill grey">🔒 Frozen</span>`:over?`<span class="pill warn">Not frozen yet</span>`:`<span class="pill ok">● Live</span>`;
+  return nav+`${mine?`<div class="card row between"><span><b>My score</b><br><span class="mut">${mine.total} due · ${mine.on_time} on time · ${mine.late} late · ${mine.not_done} not done${mine.upcoming?' · '+mine.upcoming+' upcoming':''}</span></span><span style="text-align:right">${scPill(mine.score)}<br><span class="mut">${bandOf(mine.score)}</span></span></div>`:''}
+  <div class="row between" style="margin:4px 0">${st}<span class="row" style="gap:6px">${FULL&&over?`<button class="btn sec sm" onclick="scRerun('${wk}')">${frozen?'Re-run week':'Freeze week'}</button>`:''}${rows.length?`<button class="btn ok sm" onclick="scCards()">📤 Score cards</button>`:''}</span></div>
+  <div class="card" style="padding:4px 8px;overflow-x:auto"><table><tr><th>Person</th><th class="n">Due</th><th class="n">On time</th><th class="n">Late</th><th class="n">Not done</th>${frozen?'':'<th class="n">Coming</th>'}<th class="n">Score</th></tr>
+  ${rows.map(r=>`<tr style="cursor:pointer;${r.p.id===ME?'background:var(--pri-soft)':''}" onclick="scLines('${r.p.id}')"><td>${esc(r.p.name)}<br><span class="mut">${esc(dept(r.p.deptId).name)}</span></td><td class="n">${r.total}</td><td class="n">${r.on_time}</td><td class="n">${r.late}</td><td class="n">${r.not_done}</td>${frozen?'':`<td class="n">${r.upcoming}</td>`}<td class="n">${scPill(r.score)}${r.rev?'<br><span class="mut">revised</span>':''}<br><span class="mut">${bandOf(r.score)}</span></td></tr>`).join('')||`<tr><td colspan="7" class="empty">No due dates in this week</td></tr>`}</table></div>
+  <div class="mut">Every due date is one line. Score = −(% not done + % not on time) ÷ 2. 0 is perfect, −100 is worst. Pending work counts in both. Finishing even 1 minute after the due time counts as late. Tap a person to see their lines.</div>
+  <div class="mut" style="margin-top:4px">Bands: ${bands().slice().sort((a,b)=>b.min-a.min).map(b=>`${esc(b.name)} ≥ ${b.min}`).join(' · ')}</div>`;
+}
+async function scRerun(wk){try{const n=await rpc('api_rerun_week',{p_week:wk});toast('Week frozen: '+n+' people');scRefresh()}catch(e){toast(e.message)}}
+async function scLines(pid){const wk=SC.wk,end=addDays(wk,6);openSheet('<div class="empty">Loading…</div>');
+  try{const ls=await rpc('api_lines',{p_person:pid,p_from:wk,p_to:end});const r=(SC.rows||[]).find(x=>x.p.id===pid)||{};
+    const lbl={on_time:['On time','ok'],late:['Late','warn'],pending:['Not done','bad'],missed:['Missed (re-committed)','bad'],upcoming:['Upcoming','grey'],void:['Removed','grey']};
+    openSheet(`<h2>${esc(person(pid).name)}</h2><div class="mut">${dfmt(wk)} – ${dfmt(end)} · score ${r.score===null||r.score===undefined?'—':num(r.score).toFixed(1)} ${bandOf(r.score)}</div>
+    ${ls.map(l=>{const k=lbl[l.state]||[l.state,'grey'];return `<div class="item" onclick="closeSheet();go('task','${esc(l.task_id)}')"><div class="row between"><span class="t">${esc(l.title)}</span><span class="pill ${k[1]}">${k[0]}</span></div>
+      <div class="mut">Due ${fmtTs(l.planned_at)}${l.closed_at?' · '+(l.outcome==='missed'?'moved':'finished')+' '+fmtTs(l.closed_at):''}${l.kind==='recommit'?' · re-committed date':l.kind==='revision'?' · after send-back':''}</div></div>`}).join('')||'<div class="empty">No lines this week</div>'}
+    ${FULL&&SC.frozen?`<h3>Revise this week's score</h3><form onsubmit="event.preventDefault();scRevise(this)"><input type="hidden" name="pid" value="${esc(pid)}"><div class="two"><div><label>New score (−100 to 0, blank = remove revision)</label><input name="sc" inputmode="decimal"></div><div><label>Reason</label><input name="r" required></div></div><button class="btn">Save revision</button></form>`:''}
+    <button class="btn sec" style="margin-top:10px" onclick="closeSheet()">Close</button>`)}
+  catch(e){openSheet(`<div class="empty">${esc(e.message)}</div><button class="btn sec" onclick="closeSheet()">Close</button>`)}}
+async function scRevise(f){const v=fd(f);try{await rpc('api_revise_score',{p_week:SC.wk,p_person:v.pid,p_score:v.sc===''?null:-Math.abs(num(v.sc)),p_reason:v.r});closeSheet();toast('Score revised');scRefresh()}catch(e){toast(e.message)}}
+function scCardText(r){const wk=SC.rowsWk;return `*Weekly score — Techno Knit Craft*\n${dfmt(wk)} to ${dfmt(addDays(wk,6))}\n\nName: ${r.p.name}\nTotal due: ${r.total}\nOn time: ${r.on_time}\nLate: ${r.late}\nNot done: ${r.not_done}\n*Score: ${r.score===null?'—':num(r.score).toFixed(1)}* ${bandOf(r.score)}\n\n(0 is perfect, −100 is worst)`}
+function scCards(){const rows=(SC.rows||[]).filter(r=>r.total);
+  openSheet(`<h2>📤 Score cards</h2><div class="mut">One message per person. Tap to send on WhatsApp.</div>
+  ${rows.map(r=>{const ph=(r.p.phone||'').replace(/\D/g,'').replace(/^(\d{10})$/,'91$1');return `<div class="card"><pre style="white-space:pre-wrap;font:13px/1.4 inherit;margin:0">${esc(scCardText(r))}</pre>
+   <div class="row" style="margin-top:6px;gap:6px"><a class="btn ok sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(scCardText(r))}">💬 ${ph?'Send to '+esc(r.p.name):'Share'}</a><button class="btn sec sm" onclick='copyText(${JSON.stringify(scCardText(r)).replace(/'/g,"&#39;")})'>Copy</button></div></div>`}).join('')||'<div class="empty">Nothing to send</div>'}
+  <button class="btn sec" onclick="closeSheet()">Close</button>`)}
+function scPeriod(){const a=SC.p0||today();const y=+a.slice(0,4),m=+a.slice(5,7);
+  if(SC.per==='month'){const f=`${y}-${pad(m)}-01`;return [f,addDays(`${m===12?y+1:y}-${pad(m===12?1:m+1)}-01`,-1),new Date(f+'T00:00:00').toLocaleString('en-IN',{month:'long',year:'numeric'})]}
+  if(SC.per==='quarter'){const q0=Math.floor((m-1)/3)*3+1;const f=`${y}-${pad(q0)}-01`;const e=q0+3>12?`${y+1}-01-01`:`${y}-${pad(q0+3)}-01`;return [f,addDays(e,-1),'Q'+((q0-1)/3+1)+' '+y]}
+  const fy=m>=4?y:y-1;return [`${fy}-04-01`,`${fy+1}-03-31`,`FY ${fy}-${String(fy+1).slice(2)}`]}
+function scShift(d){const a=SC.p0||today();const y=+a.slice(0,4),m=+a.slice(5,7);const step=SC.per==='month'?1:SC.per==='quarter'?3:12;let nm=m+d*step,ny=y;while(nm>12){nm-=12;ny++}while(nm<1){nm+=12;ny--}SC.p0=`${ny}-${pad(nm)}-01`;render()}
+function scAvgView(){const [f,e,lbl]=scPeriod();
+  const ws=scGet('wk|'+f+'|'+e,()=>rpc('api_weeks',{p_from:f,p_to:e}));
+  const top=`<div class="chips">${[['month','Month'],['quarter','Quarter'],['year','Year (Apr–Mar)']].map(x=>`<span class="chip ${SC.per===x[0]?'on':''}" onclick="SC.per='${x[0]}';render()">${x[1]}</span>`).join('')}</div>
+  <div class="row between" style="margin-bottom:6px"><button class="btn sec sm" onclick="scShift(-1)">‹</button><b>${lbl}</b><button class="btn sec sm" onclick="scShift(1)">›</button></div>`;
+  if(ws===undefined)return top+'<div class="empty">Loading…</div>';if(ws.err)return top+`<div class="empty">${esc(ws.err)}</div>`;
+  const g={};ws.forEach(w=>{const o=g[w.person_id]=g[w.person_id]||{n:0,sum:0,total:0,on_time:0,late:0,not_done:0};o.n++;o.sum+=num(w.final);o.total+=w.total;o.on_time+=w.on_time;o.late+=w.late;o.not_done+=w.not_done});
+  const rows=scPeople().filter(p=>g[p.id]).map(p=>Object.assign({p,avg:Math.round(g[p.id].sum/g[p.id].n*10)/10},g[p.id])).sort((a,b)=>b.avg-a.avg);
+  return top+`<div class="card" style="padding:4px 8px;overflow-x:auto"><table><tr><th>Person</th><th class="n">Weeks</th><th class="n">Due</th><th class="n">On time</th><th class="n">Late</th><th class="n">Not done</th><th class="n">Average</th></tr>
+  ${rows.map(r=>`<tr><td>${esc(r.p.name)}<br><span class="mut">${esc(dept(r.p.deptId).name)}</span></td><td class="n">${r.n}</td><td class="n">${r.total}</td><td class="n">${r.on_time}</td><td class="n">${r.late}</td><td class="n">${r.not_done}</td><td class="n">${scPill(r.avg)}<br><span class="mut">${bandOf(r.avg)}</span></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No frozen weeks in this period yet</td></tr>'}</table></div>
+  <div class="mut">Average of the frozen weekly scores (revised score where the owner revised one). Counts are added up.</div>`}
+function scLogView(){const ls=scGet('log',()=>rpc('api_audit',{p_limit:200}));
+  if(ls===undefined)return '<div class="empty">Loading…</div>';if(ls.err)return `<div class="empty">${esc(ls.err)}</div>`;
+  const K={replanned:'📅 Re-committed',plan_recalc:'✏️ Due corrected (not yet due)',revision:'↩️ Sent back',undo_done:'⏪ Done undone',doer_changed:'👤 Doer changed',task_deleted:'🗑 Task deleted',score_revised:'✍️ Score revised',week_rerun:'🔒 Week frozen'};
+  const v=(k,x)=>{if(x===null||x===undefined)return '';if(typeof x==='string')return /T\d\d:/.test(x)?fmtTs(x):x;if(k==='doer_changed')return person(x.from||x.to).name;if(x.week)return dfmt(x.week)+(x.score!==undefined?' · '+(x.score===null?'—':x.score):'')+(x.rows!==undefined?' · '+x.rows+' people':'');return x.due?dfmt(x.due):x.status||x.title||''};
+  return ls.map(a=>`<div class="item" ${a.task_id&&S.tasks[a.task_id]?`onclick="go('task','${esc(a.task_id)}')"`:''}><div class="row between"><span class="t">${K[a.kind]||esc(a.kind)}${a.person_id?' · '+esc(person(a.person_id).name):''}</span><span class="mut">${fmtTs(a.at)}</span></div>
+   <div class="mut">${a.task_id?esc((S.tasks[a.task_id]||{}).title||(a.old_value&&a.old_value.title)||'')+' · ':''}${esc(v(a.kind,a.old_value))}${a.new_value!==null?' → '+esc(v(a.kind,a.new_value)):''}${a.reason?' · <b>'+esc(a.reason)+'</b>':''} · by ${esc(a.by_name||'')}</div></div>`).join('')||'<div class="empty">No changes yet</div>'}
+function scSetView(){const s=SC.data.set||{};const b=(s.score_bands||DEF_BANDS).slice().sort((a,b)=>b.min-a.min);const offs=s.weekly_offs||[0];const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return `<form class="card" onsubmit="event.preventDefault();scSaveSet(this)">
+  <div class="two"><div><label>Work starts</label><input type="time" name="ws" value="${esc(s.work_start||'10:00')}"></div><div><label>Work ends (due time when none is set)</label><input type="time" name="we" value="${esc(s.work_end||'19:00')}"></div></div>
+  <label>Weekly off</label><div class="checks">${D.map((d,i)=>`<label><input type="checkbox" name="off[]" value="${i}" ${offs.includes(i)?'checked':''}>${d}</label>`).join('')}</div>
+  <label>Holidays (one per line: YYYY-MM-DD name)</label><textarea name="hol" style="min-height:90px" placeholder="2026-11-08 Diwali">${esc((s.holidays||[]).map(h=>h.day+' '+(h.name||'')).join('\n'))}</textarea>
+  <label>Max days a doer or head can push a date on Monday</label><input name="mx" inputmode="numeric" value="${esc(s.max_extension_days??10)}">
+  <label>Bands (lowest score for each)</label>${b.map((x,i)=>`<div class="two"><div><input name="bn${i}" value="${esc(x.name)}"></div><div><input name="bm${i}" inputmode="decimal" value="${esc(x.min)}"></div></div>`).join('')}
+  <button class="btn" style="margin-top:10px">Save settings</button></form>
+  <div class="mut">Holidays and weekly offs decide the dates of repeating tasks: daily ones skip off days, others move 1 working day before.</div>`}
+async function scSaveSet(f){const v=fd(f);const hol=v.hol.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d{4}-\d{2}-\d{2})\s*(.*)$/);return m?{day:m[1],name:m[2]}:null}).filter(Boolean);
+  const bs=[0,1,2,3].filter(i=>v['bn'+i]!==undefined&&v['bn'+i].trim()).map(i=>({name:v['bn'+i].trim(),min:-Math.abs(num(v['bm'+i]))}));
+  try{await rpc('api_save_score_settings',{p:{work_start:v.ws,work_end:v.we,weekly_offs:(v.off||[]).map(Number),holidays:hol,max_extension_days:num(v.mx)||10,score_bands:bs}});delete SC.data.set;toast('Saved');render()}catch(e){toast(e.message)}}
+
+/* Monday commit: overdue work can get a new date — doers/heads only on Monday, max N days, reason required */
+function commitView(){if(!window.SB)return '<div class="empty">Works in the live app only.</div>';scSet();
+  const ls=tasksArr().filter(x=>overdue(x)&&canManageP(x.assigneeId)).filter(x=>!TDEPT||x.deptId===TDEPT);
+  const open=FULL||isMonday();
+  return `<div class="card mut" style="font-size:13px">${FULL?'As owner you can move any date on any day. ':''}Doers and heads can give a new date <b>only on Monday</b>, only for <b>overdue</b> work, at most <b>${maxExt()} days</b> ahead, with a reason. The old date stays as <b>not done</b> in its own week.</div>
+  ${open?'':`<div class="card" style="background:var(--warn-soft)">Opens on Monday. ${ls.length} overdue task${ls.length===1?'':'s'} will be listed here.</div>`}
+  ${ls.map(x=>`<div class="item"><div class="row between"><span class="t" onclick="go('task','${x.id}')">${esc(x.title)}</span>${open?`<button class="btn sm" onclick="fRecommit('${x.id}')">New date</button>`:''}</div><div class="mut">${esc(person(x.assigneeId).name)} · was due ${dfmt(x.due)} ${esc(x.dueTime||'')}</div></div>`).join('')||'<div class="empty">No overdue work 👍</div>'}`}
+function fRecommit(id){const x=S.tasks[id];const mx=FULL?'':addDays(today(),maxExt());
+  openSheet(formWrap('New date · '+esc(x.title),`<input type="hidden" name="id" value="${esc(id)}">
+  <div class="mut">Was due ${dfmt(x.due)} ${esc(t12(x.dueTime||''))} · ${esc(person(x.assigneeId).name)}</div>
+  <div class="two"><div><label>New due date</label><input type="date" name="due" required min="${today()}" ${mx?`max="${mx}"`:''} value="${addDays(today(),1)}"></div><div><label>By time</label><input type="time" name="tm" value="${esc(x.dueTime||'')}"></div></div>
+  <label>Reason (required)</label><textarea name="r" required></textarea>`,'sRecommit','Re-commit'))}
+async function sRecommit(f){const v=fd(f);{const m=pastDueMsg(v.due,v.tm);if(m){toast(m);return}}try{await rpc('api_recommit',{p_task:v.id,p_due:v.due,p_time:v.tm||'',p_reason:v.r});closeSheet();toast('New date saved');SC.data={}}catch(e){toast(e.message)}}
+function setupView(){
+  return `<h3>Departments</h3>${deptsArr().map(d=>{const n=peopleArr().filter(p=>p.deptId===d.id).length;const o=vals(S.tasks).filter(x=>x.deptId===d.id&&x.status!=='done').length;
+    return `<div class="item" onclick="fDept('${d.id}')"><div class="row between"><span class="t">${esc(d.name)}</span><span class="mut">${n} people · ${o} open</span></div><div class="mut">Head: ${esc(person(d.headId).name)}${d.flow?' · '+esc(d.flow):''}</div></div>`}).join('')||'<div class="mut">None yet</div>'}
+  <button class="btn sec sm" onclick="fDept()">+ Department</button>
+  <h3>People</h3>${peopleArr().map(p=>`<div class="item" onclick="fPerson('${p.id}')"><div class="row between"><span class="t">${esc(p.name)}</span><span class="mut">${esc(dept(p.deptId).name)}</span></div><div class="mut">${esc(p.phone||'')} · ${num(p.hoursPerDay)||8} h/day</div></div>`).join('')||'<div class="mut">None yet</div>'}
+  <button class="btn sec sm" onclick="fPerson()">+ Person</button>
+  <h3>Work templates (SOP checklists)</h3>${vals(S.templates).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<div class="item" onclick="fTemplate('${x.id}')"><div class="row between"><span class="t">${esc(x.name)}</span><span class="mut">${esc(dept(x.deptId).name)}</span></div><div class="mut">${(x.steps||[]).length} steps · ${num(x.estHrs)}h${x.recur&&x.recur!=='none'?' · repeats '+esc(x.recur):''}</div></div>`).join('')||'<div class="mut">None yet</div>'}
+  <button class="btn sec sm" onclick="fTemplate()">+ Template</button>`}
+function fDept(id){const d=id?S.depts[id]:{};openSheet(formWrap(id?esc(d.name):'New department',`<input type="hidden" name="id" value="${esc(id||'')}">
+  <label>Name</label><input name="name" required value="${esc(d.name)}">
+  <label>Head (reviews this department's work)</label><select name="headId"><option value="">—</option>${opt(peopleArr().map(p=>[p.id,p.name]),d.headId)}</select>
+  <label>Workflow note</label><input name="flow" placeholder="e.g. Assigned → In progress → Head checks → Done" value="${esc(d.flow)}">
+  <label>Order</label><input name="order" inputmode="numeric" value="${esc(d.order)}">`,'sDept'))}
+async function sDept(f){const v=fd(f);await put('depts',{id:v.id||uid('G'),name:v.name.trim(),headId:v.headId,flow:v.flow,order:num(v.order)});closeSheet()}
+function fPerson(id){const p=id?S.people[id]:{hoursPerDay:8};openSheet(formWrap(id?esc(p.name):'New person',`<input type="hidden" name="id" value="${esc(id||'')}">
+  <label>Name</label><input name="name" required value="${esc(p.name)}">
+  <label>Department</label><select name="deptId" required><option value="">—</option>${opt(deptsArr().map(d=>[d.id,d.name]),p.deptId)}</select>
+  <div class="two"><div><label>${t('Phone')} (WhatsApp)</label><input name="phone" inputmode="tel" value="${esc(p.phone)}"></div><div><label>Working hours / day</label><input name="hoursPerDay" inputmode="decimal" value="${esc(p.hoursPerDay)}"></div></div>
+  <label>Active</label><select name="active">${opt([['1','Yes'],['0','No (left)']],p.active===false?'0':'1')}</select>
+  ${id&&FULL?`<div class="card" style="margin-top:14px;border-color:#f3b4ae"><b>Delete permanently</b><div class="mut" style="font-size:12px">Removes this name from the app for good. To keep their history, set Active = No instead.</div>
+   <div id="delPInfo" class="mut" style="font-size:12px;margin-top:4px"></div><button type="button" class="btn bad sm" style="margin-top:6px" onclick="delPerson('${id}',this)">🗑 Delete ${esc(p.name)}</button></div>`:''}`,'sPerson'))}
+function personLinks(id){const tasks=vals(S.tasks).filter(x=>x.assigneeId===id||x.reviewerId===id);
+  return {open:tasks.filter(x=>x.status!=='done'),done:tasks.filter(x=>x.status==='done'),logins:vals(S.access).filter(a=>a.personId===id),
+    heads:vals(S.depts).filter(d=>d.headId===id),approver:cfg().poApprover===id,pos:vals(S.pos).filter(x=>x.approverId===id&&x.status==='pending')}}
+async function delPerson(id,btn){if(!FULL){toast('Only the owner can delete');return}const p=S.people[id];if(!p)return;const L=personLinks(id);const info=$('#delPInfo');
+  const block=[];
+  if(L.logins.length)block.push(`linked to login ${L.logins.map(a=>a.name||'').join(', ')} — change it in Team access first`);
+  if(L.open.length)block.push(`${L.open.length} open task(s) — reassign or finish them first`);
+  if(L.pos.length)block.push(`${L.pos.length} PO(s) waiting for their approval`);
+  if(L.approver)block.push('is the default PO approver');
+  if(block.length){info.innerHTML='<b style="color:var(--bad)">Can\'t delete yet:</b><br>• '+block.map(esc).join('<br>• ');return}
+  if(btn.dataset.arm!=='1'){btn.dataset.arm='1';btn.textContent='Tap again to delete '+p.name+' permanently';
+    info.innerHTML=(L.done.length?esc(L.done.length+' finished task(s) will keep their history but show the name as "'+p.name+' (deleted)".'):'No tasks linked.')+(L.heads.length?' They are head of '+esc(L.heads.map(d=>d.name).join(', '))+' — that will be cleared.':'');return}
+  for(const x of L.done){const c=JSON.parse(JSON.stringify(x));if(c.assigneeId===id)c.assigneeName=p.name+' (deleted)';if(c.reviewerId===id)c.reviewerName=p.name+' (deleted)';await put('tasks',c)}
+  for(const d of L.heads){const c=JSON.parse(JSON.stringify(d));c.headId='';await put('depts',c)}
+  await del('people',id);closeSheet();toast(p.name+' deleted')}
+async function sPerson(f){const v=fd(f);await put('people',{id:v.id||uid('U'),name:v.name.trim(),deptId:v.deptId,phone:v.phone,hoursPerDay:num(v.hoursPerDay)||8,active:v.active==='1'});closeSheet()}
+function fTemplate(id){const x=id?S.templates[id]:{recur:'none'};openSheet(formWrap(id?esc(x.name):'New template',`<input type="hidden" name="id" value="${esc(id||'')}">
+  <label>Name</label><input name="name" required value="${esc(x.name)}">
+  <div class="two"><div><label>Department</label><select name="deptId">${opt(deptsArr().map(d=>[d.id,d.name]),x.deptId)}</select></div><div><label>Est. hours</label><input name="estHrs" inputmode="decimal" value="${esc(x.estHrs)}"></div></div>
+  <label>Repeats</label><select name="recur">${opt([['none','No'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']],x.recur)}</select>
+  <label>Steps (one per line)</label><textarea name="steps" style="min-height:120px">${esc((x.steps||[]).join('\n'))}</textarea>
+  ${id?`<button type="button" class="btn sec sm" style="margin-top:8px" onclick="del('templates','${id}');closeSheet()">${t('Delete')}</button>`:''}`,'sTemplate'))}
+async function sTemplate(f){const v=fd(f);await put('templates',{id:v.id||uid('W'),name:v.name.trim(),deptId:v.deptId,estHrs:num(v.estHrs),recur:v.recur,steps:v.steps.split('\n').map(s=>s.trim()).filter(Boolean)});closeSheet()}
+
+function fTask(id,pre){const x=id?S.tasks[id]:Object.assign({priority:'Medium',start:today(),due:addDays(today(),1),recur:'none',deptId:TDEPT||(ME&&person(ME).deptId)||''},pre||{});
+  const tpls=vals(S.templates).sort((a,b)=>a.name.localeCompare(b.name));
+  openSheet(formWrap(id?t('Edit')+' task':'Assign work',`<input type="hidden" name="id" value="${esc(id||'')}">
+  ${!id&&tpls.length?`<label>From template</label><select onchange="useTpl(this.value)"><option value="">— none —</option>${opt(tpls.map(x=>[x.id,x.name]))}</select>`:''}
+  <label>Work</label><input name="title" required value="${esc(x.title)}">
+  <div class="two"><div><label>Department</label><select name="deptId" required onchange="filterPeople(this.value)"><option value="">—</option>${opt(deptsArr().map(d=>[d.id,d.name]),x.deptId)}</select></div>
+   <div><label>${t('Priority')}</label><select name="priority">${opt(PRIOS,x.priority)}</select></div></div>
+  <div class="two"><div><label>Assign to</label><select name="assigneeId" required><option value="">—</option>${opt(peopleArr().map(p=>[p.id,p.name+' · '+dept(p.deptId).name]),x.assigneeId)}</select></div>
+   <div><label>Reporting to (checks it)</label><select name="reviewerId"><option value="">— none (doer closes) —</option>${opt(peopleArr().map(p=>[p.id,p.name]),x.reviewerId)}</select></div></div>
+  <div class="two"><div><label>Start</label><input type="date" name="start" value="${esc(x.start)}"></div><div><label>Due date</label><input type="date" name="due" required value="${esc(x.due)}" ${dueLocked(id&&x)?'readonly':''}></div></div>
+  <label>Due by time (pick AM or PM)</label><input type="time" name="dueTime" value="${esc(x.dueTime)}" ${dueLocked(id&&x)?'readonly':''}>
+  ${dueLocked(id&&x)?'<div class="mut">🔒 Due date is locked for the score. Overdue work gets a new date on Monday (Tasks → Monday commit).</div>':''}
+  <div class="two"><div><label>Est. hours</label><input name="estHrs" inputmode="decimal" value="${esc(x.estHrs)}"></div><div><label>Repeats</label><select name="recur">${opt([['none','No'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']],x.recur)}</select></div></div>
+  <label>Steps / checklist (one per line)</label><textarea name="steps" style="min-height:90px">${esc((x.steps||[]).map(s=>s.t).join('\n'))}</textarea>
+  <label>Details</label><textarea name="desc">${esc(x.desc)}</textarea>
+  ${x.lotId?`<input type="hidden" name="lotId" value="${esc(x.lotId)}">`:''}`,'sTask'))}
+function useTpl(id){const x=S.templates[id];if(!x)return;const F=$('#sheetBox form');F.title.value=x.name;F.deptId.value=x.deptId||'';F.estHrs.value=x.estHrs||'';F.recur.value=x.recur||'none';F.steps.value=(x.steps||[]).join('\n');
+  const d=S.depts[x.deptId];if(d&&d.headId&&!F.reviewerId.value)F.reviewerId.value=d.headId}
+function filterPeople(did){const F=$('#sheetBox form');const d=S.depts[did];if(d&&d.headId&&!F.reviewerId.value)F.reviewerId.value=d.headId;
+  [...F.assigneeId.options].forEach(o=>{if(o.value)o.hidden=!!did&&person(o.value).deptId!==did})}
+async function sTask(f){const v=fd(f);const ex=v.id?S.tasks[v.id]:null;
+  const changed=!ex||ex.due!==v.due||(ex.dueTime||'')!==(v.dueTime||'');
+  if(changed&&(!ex||!['done','review'].includes(ex.status))){const m=pastDueMsg(v.due,v.dueTime);
+    if(m){let w=f.querySelector('.pastWarn');if(!w){w=document.createElement('div');w.className='pastWarn card';w.style.cssText='background:var(--bad-soft);border-color:#f3b4ae;margin-top:10px';f.querySelector('.two:last-of-type').before(w)}
+      if(!(FULL&&w.dataset.ok===m)){w.innerHTML='<b>⚠ '+esc(m)+'</b><br><span class="mut">Fix the AM / PM or the date.'+(FULL?' Owner: tap Save again to keep it anyway.':'')+'</span>';w.dataset.ok=m;w.scrollIntoView({block:'center'});return}}}
+  const oldSteps=ex?ex.steps||[]:[];const steps=v.steps.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>({t:s,done:!!(oldSteps.find(o=>o.t===s)||{}).done}));
+  const x=Object.assign(ex?JSON.parse(JSON.stringify(ex)):{id:uid('J'),status:'assigned',revisions:0,createdAt:nowISO(),log:[]},
+    {title:v.title.trim(),deptId:v.deptId,priority:v.priority,assigneeId:v.assigneeId,reviewerId:v.reviewerId,start:v.start,due:v.due,dueTime:v.dueTime,estHrs:num(v.estHrs),recur:v.recur,steps,desc:v.desc,lotId:v.lotId||(ex&&ex.lotId)||''});
+  if(!ex)logTask(x,'Assigned to '+person(x.assigneeId).name+' · due '+dfmt(x.due));else if(ex.assigneeId!==x.assigneeId||ex.due!==x.due)logTask(x,`Changed: ${person(x.assigneeId).name}, due ${dfmt(x.due)}`);
+  await put('tasks',x);closeSheet();if(!ex){go('task',x.id);toast('Assigned — send it on WhatsApp')}}
+function taskText(x){return `TASK: ${x.title}
+Dept: ${dept(x.deptId).name} | Priority: ${x.priority}
+Assigned to: ${person(x.assigneeId).name}${x.reviewerId?' | Report to: '+person(x.reviewerId).name:''}
+Due: ${dfmt(x.due)} ${t12(x.dueTime||'')}${num(x.estHrs)?' | Est '+num(x.estHrs)+' h':''}
+${(x.steps||[]).map((s,i)=>(i+1)+'. '+s.t).join('\n')}${x.desc?'\n'+x.desc:''}`}
+function vTask(){const x=S.tasks[PARAM];if(!x)return `<div class="empty">Task not found. <a href="#tasks">Back</a></div>`;
+  const a=person(x.assigneeId),r=x.reviewerId?person(x.reviewerId):null;const st=x.steps||[];const txt=taskText(x);
+  const B=(l,fn,c)=>`<button class="btn ${c||''}" onclick="${fn}">${l}</button>`;
+  if(x.poId&&x.status!=='done'&&S.pos[x.poId]){var poFlow=[B('🧾 Open '+esc(S.pos[x.poId].poNo)+' to approve',`go('poview','${x.poId}')`,'ok')]}
+  if(x.jcLot&&x.status!=='done'&&S.lots[x.jcLot]){var poFlow=[B('🧾 Open lot '+esc(S.lots[x.jcLot].lotNo)+' to approve',`go('lot','${x.jcLot}')`,'ok')]}
+  const flow=poFlow?poFlow:{assigned:[B('Accept',`tMove('${x.id}','accepted')`),B('Start now',`tMove('${x.id}','progress')`,'sec')],
+    accepted:[B('Start work',`tMove('${x.id}','progress')`)],
+    progress:[x.reviewerId?B('Submit for check',`tMove('${x.id}','review')`,'ok'):B('Mark done',`tMove('${x.id}','done')`,'ok'),B('Blocked',`fBlock('${x.id}')`,'sec')],
+    blocked:[B('Unblock · continue',`tMove('${x.id}','progress')`)],
+    review:[B('Approve ✓',`tMove('${x.id}','done')`,'ok'),B('Send back',`fRevise('${x.id}')`,'warn')],
+    done:FULL?[B('Reopen (undo done)',`tMove('${x.id}','progress')`,'sec')]:[]}[x.status]||[];
+  if(overdue(x)&&canManageP(x.assigneeId)&&(FULL||isMonday()))flow.push(B('📅 New date',`fRecommit('${x.id}')`,'sec'));
+  return `<a href="#tasks" class="mut">← ${t('Tasks')}</a>
+  <div class="row between"><h2>${esc(x.title)}</h2><span class="pill ${x.status==='done'?'ok':x.status==='blocked'?'bad':''}">${tStat(x.status)}</span></div>
+  <div class="chips">${TSTAT.filter(s=>s[0]!=='blocked').map(s=>`<span class="chip ${s[0]===x.status?'on':''}" style="cursor:default">${LANG==='hi'?s[2]:s[1]}</span>`).join('')}</div>
+  ${x.status==='blocked'?`<div class="card" style="background:var(--bad-soft)"><b>Blocked:</b> ${esc(x.blockReason||'')}</div>`:''}
+  <div class="two">${flow.join('')}</div>
+  <div class="card" style="margin-top:10px"><table>
+   <tr><th>Department</th><td>${esc(dept(x.deptId).name)}</td></tr>
+   <tr><th>Assigned to</th><td>${esc(a.name)}</td></tr>
+   ${r?`<tr><th>Reporting to</th><td>${esc(r.name)}</td></tr>`:''}
+   <tr><th>${t('Priority')}</th><td>${esc(x.priority)}</td></tr>
+   <tr><th>Time</th><td>${dfmt(x.start)} → <b style="${isLate(x)?'color:var(--bad)':''}">${dfmt(x.due)} ${esc(t12(x.dueTime||''))}</b>${num(x.estHrs)?' · '+num(x.estHrs)+' h planned':''}</td></tr>
+   ${x.recur&&x.recur!=='none'?`<tr><th>Repeats</th><td>${esc(x.recur)}</td></tr>`:''}
+   ${num(x.revisions)?`<tr><th>Revisions</th><td>${num(x.revisions)}</td></tr>`:''}
+   ${x.poId&&S.pos[x.poId]?`<tr><th>Purchase order</th><td><a href="#poview-${x.poId}">${esc(S.pos[x.poId].poNo)}</a> · ${esc(poStName(S.pos[x.poId].status))}</td></tr>`:''}
+   ${x.lotId&&S.lots[x.lotId]?`<tr><th>Lot</th><td><a href="#lot-${x.lotId}">${esc(S.lots[x.lotId].lotNo)}</a></td></tr>`:''}
+   ${x.desc?`<tr><th>Details</th><td>${esc(x.desc)}</td></tr>`:''}</table></div>
+  ${st.length?`<h3>Checklist · ${st.filter(s=>s.done).length}/${st.length}</h3><div class="card">${st.map((s,i)=>`<label class="row" style="margin:6px 0;color:var(--ink);font-size:14px"><input type="checkbox" style="width:auto" ${s.done?'checked':''} ${x.status==='done'?'disabled':''} onchange="tStep('${x.id}',${i},this.checked)"> <span style="${s.done?'text-decoration:line-through;color:var(--mut)':''}">${esc(s.t)}</span></label>`).join('')}</div>`:''}
+  <h3>History</h3><div class="card tl">${(x.log||[]).slice().reverse().map(h=>`<div>${esc(h.n)} <span class="mut">· ${new Date(h.at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}${h.by?' · '+esc(h.by):''}</span></div>`).join('')}</div>
+  <div class="row wrap" style="margin-top:8px">
+   <a class="btn ok sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${(a.phone||'').replace(/\D/g,'').replace(/^(\d{10})$/,'91$1')}?text=${encodeURIComponent(txt)}">💬 Send to ${esc(a.name)}</a>
+   <button class="btn sec sm" onclick="fTask('${x.id}')">✏️ ${t('Edit')}</button>
+   ${FULL||(canAssign()&&canManageP(x.assigneeId)&&x.assigneeId!==ME&&!overdue(x))?`<button class="btn sec sm" onclick="if(window._delArm==='${x.id}'){del('tasks','${x.id}');go('tasks')}else{window._delArm='${x.id}';this.textContent='Tap again to delete'}">🗑 ${t('Delete')}</button>`:''}</div>`}
+async function tStep(id,i,on){const x=JSON.parse(JSON.stringify(S.tasks[id]));x.steps[i].done=on;if(on&&x.status==='assigned'||on&&x.status==='accepted')x.status='progress';await put('tasks',x)}
+async function tMove(id,to,note){const x=JSON.parse(JSON.stringify(S.tasks[id]));const from=x.status;x.status=to;
+  if(to==='done'){x.doneAt=nowISO();(x.steps||[]).forEach(s=>s.done=true)}else x.doneAt='';
+  if(to==='progress'&&!x.startedAt)x.startedAt=nowISO();
+  logTask(x,`${tStat(from)} → ${tStat(to)}${note?': '+note:''}`);await put('tasks',x);
+  if(to==='done'&&from!=='done'&&x.recur&&x.recur!=='none'&&!x.nextMade&&!(await scoringOn())){ // database scoring not installed yet: old way
+    const step={daily:1,weekly:7,monthly:30}[x.recur];let nd=addDays(x.due,step);if(x.recur==='daily'&&new Date(nd+'T00:00:00').getDay()===0)nd=addDays(nd,1);
+    const n=JSON.parse(JSON.stringify(x));Object.assign(n,{id:uid('J'),status:'assigned',revisions:0,doneAt:'',startedAt:'',blockReason:'',createdAt:nowISO(),start:addDays(x.start||x.due,step),due:nd,log:[],nextMade:false});
+    (n.steps||[]).forEach(s=>s.done=false);logTask(n,'Repeat created from '+dfmt(x.due));await put('tasks',n);
+    const y=JSON.parse(JSON.stringify(S.tasks[id]));y.nextMade=true;await put('tasks',y);toast('Done — next one scheduled for '+dfmt(nd))}
+  else if(to==='done')toast(x.recur&&x.recur!=='none'&&from!=='done'?'Done ✓ — next repeat is created automatically':'Done ✓')}
+function fBlock(id){openSheet(formWrap('Blocked',`<input type="hidden" name="id" value="${id}"><label>What is stopping the work?</label><textarea name="r" required></textarea>`,'sBlock'))}
+async function sBlock(f){const v=fd(f);const x=JSON.parse(JSON.stringify(S.tasks[v.id]));x.status='blocked';x.blockReason=v.r;logTask(x,'Blocked: '+v.r);await put('tasks',x);closeSheet()}
+function fRevise(id){openSheet(formWrap('Send back for revision',`<input type="hidden" name="id" value="${id}"><label>What needs to be corrected?</label><textarea name="r" required></textarea><label>New due date</label><input type="date" name="due" required min="${today()}" value="${esc(S.tasks[id].due<today()?addDays(today(),1):S.tasks[id].due)}"><div class="mut">Sending back opens a new commitment line for the doer at this date.</div>`,'sRevise'))}
+async function sRevise(f){const v=fd(f);const x=JSON.parse(JSON.stringify(S.tasks[v.id]));x.status='progress';x.revisions=num(x.revisions)+1;x.due=v.due;logTask(x,'Sent back (revision '+x.revisions+'): '+v.r);await put('tasks',x);closeSheet()}
+
+const myPersonId=()=>{const a=acc();return a===null?ME:(a&&a.personId)||''};
+const poStName=k=>k;
+</script>
+<script src="plush.js"></script>
+</body>
+</html>
